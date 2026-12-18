@@ -3,25 +3,28 @@ package net.thewinnt.cutscenes.effect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.thewinnt.cutscenes.CutsceneType;
+import net.thewinnt.cutscenes.mixin.HudAccessor;
 
 public class HideGuiEffect extends CutsceneEffect<Void> {
+    private boolean wasHidden;
     public HideGuiEffect(double startTime, double endTime, Void config) {
         super(startTime, endTime, config);
     }
 
     @Override
     public void onStart(ClientLevel level, CutsceneType cutscene) {
-        Minecraft.getInstance().options.hideGui = true;
+        wasHidden = Minecraft.getInstance().gui.hud.isHidden();
+        ((HudAccessor) Minecraft.getInstance().gui.hud).setHidden(true);
     }
 
     @Override
     public void onFrame(double time, ClientLevel level, CutsceneType cutscene) {
-        Minecraft.getInstance().options.hideGui = true;
+        ((HudAccessor) Minecraft.getInstance().gui.hud).setHidden(true);
     }
 
     @Override
     public void onEnd(ClientLevel level, CutsceneType cutscene) {
-        Minecraft.getInstance().options.hideGui = false;
+        ((HudAccessor) Minecraft.getInstance().gui.hud).setHidden(wasHidden);
     }
 
     @Override

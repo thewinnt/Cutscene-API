@@ -121,8 +121,6 @@ public class CutsceneAPI {
                     player.getRotationVector(),
                     player.level(),
                     player.permissions(),
-                    player.getName().getString(),
-                    player.getDisplayName(),
                     player.level().getServer(),
                     player
                 );

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.*;
 import net.minecraft.client.multiplayer.chat.ChatAbilities;
 import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.ItemActivation;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -49,11 +50,11 @@ public class CutsceneCameraEntity extends LocalPlayer {
             new CommonListenerCookie(
                 new LevelLoadTracker(),
                 new GameProfile(UUID.randomUUID(), "CutsceneAPI$Camera"),
-                MINECRAFT.getTelemetryManager().createWorldSessionManager(false, Duration.ZERO, "cutscene-api$fakedata"),
+                MINECRAFT.getTelemetryManager().createWorldSessionManager(false, Duration.ZERO, "cutscene-api$fakedata", UUID.randomUUID()),
                 MINECRAFT.getConnection().registryAccess(),
                 FeatureFlagSet.of(),
-                null,
-                null,
+                "CutsceneAPI",
+                new ServerData("CutsceneAPI", "127.0.0.1", ServerData.Type.OTHER),
                 null,
                 Map.of(),
                 null,
@@ -68,7 +69,7 @@ public class CutsceneCameraEntity extends LocalPlayer {
     }
 
     public CutsceneCameraEntity(int id, CutsceneInstance cutscene, Vec3 startPos, float camStartYaw, float camStartPitch, float pathYaw, float pathPitch, float pathRoll) {
-        super(MINECRAFT, MINECRAFT.level, createListener(), MINECRAFT.player.getStats(), MINECRAFT.player.getRecipeBook(), Input.EMPTY, false, ChatAbilities.NO_RESTRICTIONS);
+        super(MINECRAFT, MINECRAFT.level, createListener(), MINECRAFT.player.getStats(), MINECRAFT.player.getRecipeBook(), Input.EMPTY, false, ChatAbilities.NO_RESTRICTIONS, new ItemActivation());
         this.setId(id);
         this.clientLevel = MINECRAFT.level;
         super.setPose(Pose.SWIMMING);
@@ -113,7 +114,7 @@ public class CutsceneCameraEntity extends LocalPlayer {
 
     @Override
     public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
+        return PushReaction.IGNORE_ENTITY;
     }
 
     @Override

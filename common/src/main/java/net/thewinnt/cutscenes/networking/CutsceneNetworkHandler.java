@@ -1,5 +1,6 @@
 package net.thewinnt.cutscenes.networking;
 
+import com.google.common.collect.ImmutableMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.codec.StreamEncoder;
@@ -8,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.thewinnt.cutscenes.CutsceneManager;
 import net.thewinnt.cutscenes.path.point.PointProvider;
 
+import java.util.*;
 import java.util.function.IntFunction;
 
 public class CutsceneNetworkHandler {
@@ -82,5 +84,40 @@ public class CutsceneNetworkHandler {
         for (T i : array) {
             writer.encode(buf, i);
         }
+    }
+
+    public static <T> List<T> readList(FriendlyByteBuf buf, StreamDecoder<FriendlyByteBuf, T> reader) {
+        int size = buf.readVarInt();
+        List<T> array = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            array.add(reader.decode(buf));
+        }
+        return array;
+    }
+
+    public static <T> void writeCollection(FriendlyByteBuf buf, Collection<T> array, StreamEncoder<FriendlyByteBuf, T> writer) {
+        buf.writeVarInt(array.size());
+        for (T i : array) {
+            writer.encode(buf, i);
+        }
+    }
+
+    public static <K, V> void writeMap(FriendlyByteBuf buf, Map<K, V> map, StreamEncoder<FriendlyByteBuf, K> keyEncoder, StreamEncoder<FriendlyByteBuf, V> valueEncoder) {
+        buf.writeVarInt(map.size());
+        for (var entry : map.entrySet()) {
+            buf.writeNullable(entry.getKey(), keyEncoder);
+            buf.writeNullable(entry.getValue(), valueEncoder);
+        }
+    }
+
+    public static <K, V> Map<K, V> readMap(FriendlyByteBuf buf, StreamDecoder<FriendlyByteBuf, K> keyDecoder, StreamDecoder<FriendlyByteBuf, V> valueEncoder) {
+        int size = buf.readVarInt();
+        Map<K, V> map = new HashMap<>();
+        for (int i = 0; i < size; i++) {
+            K key = buf.readNullable(keyDecoder);
+            V value = buf.readNullable(valueEncoder);
+            map.put(key, value);
+        }
+        return map;
     }
 }

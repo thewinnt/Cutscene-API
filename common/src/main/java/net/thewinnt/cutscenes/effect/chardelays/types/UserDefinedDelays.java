@@ -4,6 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.thewinnt.cutscenes.effect.chardelays.DelayProvider;
 import net.thewinnt.cutscenes.effect.chardelays.DelayProviderSerializer;
 import net.thewinnt.cutscenes.effect.chardelays.serializers.UserDelaySerializer;
+import net.thewinnt.cutscenes.networking.CutsceneNetworkHandler;
 
 import java.util.Map;
 
@@ -28,9 +29,9 @@ public record UserDefinedDelays(
     @Override
     public void toNetwork(FriendlyByteBuf buf) {
         buf.writeChar(activation);
-        buf.writeMap(delaysSpecial, FriendlyByteBuf::writeInt, FriendlyByteBuf::writeDouble);
+        CutsceneNetworkHandler.writeMap(buf, delaysSpecial, FriendlyByteBuf::writeInt, FriendlyByteBuf::writeDouble);
         buf.writeDouble(fallbackSpecial);
-        buf.writeMap(delaysDefault, FriendlyByteBuf::writeInt, FriendlyByteBuf::writeDouble);
+        CutsceneNetworkHandler.writeMap(buf, delaysDefault, FriendlyByteBuf::writeInt, FriendlyByteBuf::writeDouble);
         buf.writeDouble(fallbackNormal);
     }
 

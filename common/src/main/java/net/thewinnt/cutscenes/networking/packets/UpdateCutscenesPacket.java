@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.thewinnt.cutscenes.CutsceneType;
 import net.thewinnt.cutscenes.client.ClientCutsceneManager;
+import net.thewinnt.cutscenes.networking.CutsceneNetworkHandler;
 import net.thewinnt.cutscenes.platform.AbstractClientboundPacket;
 import net.thewinnt.cutscenes.platform.AbstractPacket;
 
@@ -19,12 +20,12 @@ public class UpdateCutscenesPacket implements AbstractClientboundPacket {
     }
 
     public static UpdateCutscenesPacket read(FriendlyByteBuf buf) {
-        return new UpdateCutscenesPacket(buf.readMap(FriendlyByteBuf::readIdentifier, CutsceneType::fromNetwork));
+        return new UpdateCutscenesPacket(CutsceneNetworkHandler.readMap(buf, FriendlyByteBuf::readIdentifier, CutsceneType::fromNetwork));
     }
 
     @Override
     public void write(FriendlyByteBuf buf) {
-        buf.writeMap(registry, FriendlyByteBuf::writeIdentifier, (b, cs) -> cs.toNetwork(b));
+        CutsceneNetworkHandler.writeMap(buf, registry, FriendlyByteBuf::writeIdentifier, (b, cs) -> cs.toNetwork(b));
     }
 
     @Override

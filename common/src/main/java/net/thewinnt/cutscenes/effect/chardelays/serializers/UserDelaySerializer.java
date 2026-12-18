@@ -7,6 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 import net.thewinnt.cutscenes.effect.chardelays.DelayProviderSerializer;
 import net.thewinnt.cutscenes.effect.chardelays.types.UserDefinedDelays;
+import net.thewinnt.cutscenes.networking.CutsceneNetworkHandler;
 
 import java.util.Map;
 import java.util.Map.Entry;
@@ -19,9 +20,9 @@ public class UserDelaySerializer implements DelayProviderSerializer<UserDefinedD
     @Override
     public UserDefinedDelays fromNetwork(FriendlyByteBuf buf) {
         char activation = buf.readChar();
-        Map<Integer, Double> delaysSpecial = buf.readMap(FriendlyByteBuf::readInt, FriendlyByteBuf::readDouble);
+        Map<Integer, Double> delaysSpecial = CutsceneNetworkHandler.readMap(buf, FriendlyByteBuf::readInt, FriendlyByteBuf::readDouble);
         double fallbackSpecial = buf.readDouble();
-        Map<Integer, Double> delaysNormal = buf.readMap(FriendlyByteBuf::readInt, FriendlyByteBuf::readDouble);
+        Map<Integer, Double> delaysNormal = CutsceneNetworkHandler.readMap(buf, FriendlyByteBuf::readInt, FriendlyByteBuf::readDouble);
         double fallbackNormal = buf.readDouble();
         return new UserDefinedDelays(activation, delaysSpecial, fallbackSpecial, delaysNormal, fallbackNormal);
     }

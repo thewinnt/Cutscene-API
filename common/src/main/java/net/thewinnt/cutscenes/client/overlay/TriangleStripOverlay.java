@@ -1,7 +1,8 @@
 package net.thewinnt.cutscenes.client.overlay;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.*;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -21,7 +22,7 @@ import java.util.Arrays;
 
 public class TriangleStripOverlay implements Overlay {
     public static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelinesAccessor.guiSnippet())
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
+        .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
         .withCull(false)
         .withLocation(Identifier.parse("cutscenes:pipeline/triangle_strip"))
         .build();
@@ -33,29 +34,13 @@ public class TriangleStripOverlay implements Overlay {
 
     @Override
     public void render(Minecraft minecraft, GuiGraphicsExtractor graphics, int width, int height, Object config) {
-        Profiler.get().push("cutscenes:triangle_strip");
         TimeProvider time = (TimeProvider) config;
-        graphics.nextStratum();
-        Tesselator tesselator = Tesselator.getInstance();
-        double t = time.getProgress();
-        Matrix3x2fStack stack = graphics.pose();
-        Vertex[] vertices = Arrays.stream(this.config.vertices()).map(i -> new Vertex(
-            i.x().get(t, width),
-            i.y().get(t, height),
-            i.color().toARGB(t)
-        )).toArray(Vertex[]::new);
-        stack.pushMatrix();
-        stack.translate(100, 150);
-        BufferBuilder builder = tesselator.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        for (Vertex i : vertices) {
-            builder.addVertexWith2DPose(stack, i.x, i.y).setColor(i.color);
-        }
-        stack.popMatrix();
         ((GuiGraphicsAccessor) graphics).guiRenderState().addGuiElement(new GuiElementRenderState() {
             final TriangleStripConfiguration config = TriangleStripOverlay.this.config;
 
             @Override
             public void buildVertices(VertexConsumer consumer) {
+                Profiler.get().push("cutscenes:triangle_strip");
                 double t = time.getProgress();
                 Matrix3x2fStack stack = graphics.pose();
                 Vertex[] vertices = Arrays.stream(this.config.vertices()).map(i -> new Vertex(
@@ -64,20 +49,22 @@ public class TriangleStripOverlay implements Overlay {
                     i.color().toARGB(t)
                 )).toArray(Vertex[]::new);
                 stack.pushMatrix();
-                for (int i = 0; i < vertices.length - 2; i += 1) {
-                    consumer.addVertexWith2DPose(stack, vertices[i].x, vertices[i].y).setColor(vertices[i].color);
-                    consumer.addVertexWith2DPose(stack, vertices[i + 1].x, vertices[i + 1].y).setColor(vertices[i + 1].color);
-                    consumer.addVertexWith2DPose(stack, vertices[i + 2].x, vertices[i + 2].y).setColor(vertices[i + 2].color);
-                    consumer.addVertexWith2DPose(stack, vertices[i + 2].x, vertices[i + 2].y).setColor(vertices[i + 2].color);
+                for (Vertex i : vertices) {
+                    consumer.addVertexWith2DPose(stack, i.x, i.y).setColor(i.color);
                 }
+//                for (int i = 0; i < vertices.length - 2; i += 1) {
+//                    consumer.addVertexWith2DPose(stack, vertices[i].x, vertices[i].y).setColor(vertices[i].color);
+//                    consumer.addVertexWith2DPose(stack, vertices[i + 1].x, vertices[i + 1].y).setColor(vertices[i + 1].color);
+//                    consumer.addVertexWith2DPose(stack, vertices[i + 2].x, vertices[i + 2].y).setColor(vertices[i + 2].color);
+//                    consumer.addVertexWith2DPose(stack, vertices[i + 2].x, vertices[i + 2].y).setColor(vertices[i + 2].color);
+//                }
                 stack.popMatrix();
+                Profiler.get().pop();
             }
 
             @Override
             public RenderPipeline pipeline() {
-                return RenderPipeline.builder(RenderPipelinesAccessor.guiSnippet())
-                    .withLocation(Identifier.parse("cutscenes:pipeline/triangle_strip"))
-                    .withCull(false).build();
+                return PIPELINE;
             }
 
             @Override
@@ -95,7 +82,6 @@ public class TriangleStripOverlay implements Overlay {
                 return scissorArea();
             }
         });
-        Profiler.get().pop();
     }
 
     private record Vertex(float x, float y, int color) {}

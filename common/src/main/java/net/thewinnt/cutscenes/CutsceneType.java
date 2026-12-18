@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.thewinnt.cutscenes.effect.ServerEffectWrapper;
+import net.thewinnt.cutscenes.networking.CutsceneNetworkHandler;
 import net.thewinnt.cutscenes.rotation.handler.CutsceneRotation;
 import net.thewinnt.cutscenes.rotation.handler.PlayerRotation;
 import net.thewinnt.cutscenes.time.CutsceneLength;
@@ -167,7 +169,7 @@ public class CutsceneType {
         actionToggles.toNetwork(buf);
         buf.writeBoolean(hideHand);
         buf.writeBoolean(hideBlockOutline);
-        buf.writeCollection(effects, (buf1, cutsceneEffect) -> cutsceneEffect.toNetwork(buf1));
+        CutsceneNetworkHandler.writeCollection(buf, effects, (buf1, cutsceneEffect) -> cutsceneEffect.toNetwork(buf1));
     }
 
     /** Reads a cutscene type from network. */
@@ -182,7 +184,7 @@ public class CutsceneType {
         ActionToggles actionToggles = ActionToggles.fromNetwork(buf);
         boolean hideHand = buf.readBoolean();
         boolean hideBlockOutline = buf.readBoolean();
-        List<CutsceneEffect<?>> effects = buf.readCollection(ArrayList::new, CutsceneEffect::fromNetwork);
+        List<CutsceneEffect<?>> effects = CutsceneNetworkHandler.readList(buf, CutsceneEffect::fromNetwork);
         return new CutsceneType(path, rotationProvider, length, start, end, blockMovement, rotationHandler, actionToggles, hideHand, hideBlockOutline, effects, null, false);
     }
 
