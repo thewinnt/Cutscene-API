@@ -42,6 +42,13 @@ public abstract class LevelRendererMixin {
         }
     }
 
+    @Inject(method = "extractLevel", at = @At("HEAD"), cancellable = true)
+    private void extractLevel(DeltaTracker deltaTracker, Camera camera, float deltaPartialTick, CallbackInfo ci) {
+        if (HideChunksEffect.active()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "extractLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/debug/DebugRenderer;emitGizmos(Lnet/minecraft/client/renderer/culling/Frustum;DDDF)V"))
     private void beforeDebugRender(DeltaTracker deltaTracker, Camera camera, float deltaPartialTick, CallbackInfo ci) {
         if (ClientCutsceneManager.getPreviewedCutscene() != null) {
